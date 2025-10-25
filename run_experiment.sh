@@ -1,0 +1,146 @@
+#!/bin/bash
+
+# CAD Memory Technology Study - Experiment Runner
+# This script runs experiments in Docker containers
+
+set -e
+
+# Colors for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+NC='\033[0m' # No Color
+
+# Function to print colored output
+print_status() {
+    echo -e "${BLUE}[INFO]${NC} $1"
+}
+
+print_success() {
+    echo -e "${GREEN}[SUCCESS]${NC} $1"
+}
+
+print_warning() {
+    echo -e "${YELLOW}[WARNING]${NC} $1"
+}
+
+print_error() {
+    echo -e "${RED}[ERROR]${NC} $1"
+}
+
+# Check if Docker is installed
+if ! command -v docker &> /dev/null; then
+    print_error "Docker is not installed. Please install Docker first."
+    exit 1
+fi
+
+# Check if Docker Compose is installed
+if ! command -v docker-compose &> /dev/null; then
+    print_error "Docker Compose is not installed. Please install Docker Compose first."
+    exit 1
+fi
+
+# Create necessary directories
+print_status "Creating necessary directories..."
+mkdir -p results/{ddr4,ddr5,hbm2}
+mkdir -p logs
+mkdir -p benchmarks
+
+# Build the Docker image
+print_status "Building Docker image..."
+docker-compose build
+
+# Function to run a single experiment
+run_experiment() {
+    local memory_type=$1
+    local benchmark=$2
+    local config=$3
+    
+    print_status "Running experiment: $memory_type with $benchmark"
+    
+    docker-compose run --rm cad-experiment \
+        python3 scripts/run_single_experiment.py \
+        --memory-type $memory_type \
+        --benchmark $benchmark \
+        --config $config \
+        --output results/$memory_type/${benchmark}_${memory_type}.json
+}
+
+# Function to run all experiments
+run_all_experiments() {
+    print_status "Running all experiments..."
+    
+    # Memory types
+    memory_types=("ddr4" "ddr5" "hbm2")
+    
+    # Benchmarks
+    benchmarks=("tinyml" "conv2d")
+    
+    # Run experiments
+    for memory_type in "${memory_types[@]}"; do
+        for benchmark in "${benchmarks[@]}"; do
+            run_experiment $memory_type $benchmark "configs/${memory_type}_config.py"
+        done
+    done
+}
+
+# Function to analyze results
+analyze_results() {
+    print_status "Analyzing results..."
+    
+    docker-compose run --rm cad-experiment \
+        python3 scripts/analyze_results.py \
+        --input-dir results/ \
+        --output-dir results/analysis/
+}
+
+# Main menu
+case "${1:-help}" in
+    "build")
+        print_status "Building Docker image..."
+        docker-compose build
+        print_success "Docker image built successfully!"
+        ;;
+    "run")
+        run_all_experiments
+        print_success "All experiments completed!"
+        ;;
+    "analyze")
+        analyze_results
+        print_success "Results analyzed!"
+        ;;
+    "shell")
+        print_status "Starting interactive shell..."
+        docker-compose run --rm cad-experiment /bin/bash
+        ;;
+    "jupyter")
+        print_status "Starting Jupyter notebook..."
+        docker-compose up jupyter
+        ;;
+    "clean")
+        print_status "Cleaning up Docker containers and images..."
+        docker-compose down
+        docker system prune -f
+        print_success "Cleanup completed!"
+        ;;
+    "help"|*)
+        echo "CAD Memory Technology Study - Experiment Runner"
+        echo ""
+        echo "Usage: $0 [command]"
+        echo ""
+        echo "Commands:"
+        echo "  build     - Build Docker image"
+        echo "  run       - Run all experiments"
+        echo "  analyze   - Analyze results"
+        echo "  shell     - Start interactive shell"
+        echo "  jupyter   - Start Jupyter notebook"
+        echo "  clean     - Clean up Docker resources"
+        echo "  help      - Show this help message"
+        echo ""
+        echo "Examples:"
+        echo "  $0 build"
+        echo "  $0 run"
+        echo "  $0 shell"
+        ;;
+esac

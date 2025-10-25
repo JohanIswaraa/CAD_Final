@@ -1,0 +1,9 @@
+This study proposes a comparative analysis of DDR4, DDR5, and HBM2 memory technologies to evaluate their performance in terms of time efficiency and bandwidth utilization when running TinyML and convolution2D machine learning algorithms. The experiments will be conducted using the GEM5 simulator integrated with DRAMSim3 memory simulator.
+
+The motivation behind this research stems from the critical role memory plays in the efficiency of machine learning algorithms on RISC-V systems, and the limited systematic comparisons of these memory technologies for RISC-V ML workloads. The study aims to provide data-driven guidance for engineers on cost-performance-power trade-offs and support the growing adoption of RISC-V in edge AI, IoT, and embedded systems.
+
+The methodology involves using a GEM5 (v23.0+) simulator with RISC-V ISA support and DRAMSim3, configuring a RISC-V O3CPU with a specified cache hierarchy. Evaluation metrics include execution time, average bandwidth, average memory latency, and row buffer hit rate.
+
+The project timeline spans nine weeks, covering setup, configuration creation, testing, running experiments for both TinyML and convolution2D, data collection and analysis, and final report and presentation preparation.
+
+The anticipated results are comparisons of DDR4, DDR5, and HBM2 for TinyML and convolution2D, identifying the memory technology with the best performance for each.
