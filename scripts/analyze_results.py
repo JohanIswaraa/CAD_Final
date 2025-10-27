@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
-"""Aggregate experiment outputs and compute descriptive statistics."""
+"""
+Aggregate metrics from experiment result JSON files and emit summary tables.
+
+Outputs include:
+  * latest_runs.csv  - raw concatenated metrics per experiment
+  * summary_metrics.csv - aggregate statistics (mean/min/max/std) by benchmark/memory
+  * summary.txt - human-readable recap of key figures
+"""
 
 from __future__ import annotations
 

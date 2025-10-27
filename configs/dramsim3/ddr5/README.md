@@ -2,7 +2,7 @@
 
 This directory contains DDR5 timing and structural configuration files for DRAMSim3 that ship with the CAD Memory Technology Study repository.
 
-Each `.ini` file represents a 16Gb x8 DDR5 component at a different data rate. Timing values follow JEDEC JESD79-5A and public vendor datasheets. Where DRAMSim3 requires cycle-aligned values, the parameters are rounded to the nearest cycle.
+Each `.ini` file represents a 16Gb x8 DDR5 component at a different data rate. Timing values follow JEDEC JESD79-5A and recent public vendor datasheets (Micron, Samsung, SK hynix). When DRAMSim3 requires cycle-aligned values, the parameters are rounded to the nearest cycle.
 
 ## Files
 
