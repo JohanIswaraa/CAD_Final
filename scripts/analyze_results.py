@@ -11,153 +11,102 @@ Outputs include:
 from __future__ import annotations
 
 import argparse
-import json
-from dataclasses import dataclass
+import csv
+import sys
 from pathlib import Path
 from typing import Iterable, List
 
-import pandas as pd
+from result_utils import (
+    DEFAULT_METRICS,
+    aggregate_statistics,
+    ensure_dir,
+    load_results,
+    group_records,
+    write_json,
+)
 
 
-NUMERIC_EXCLUDE = {"memory_type", "benchmark", "config", "output_path"}
-
-
-@dataclass
-class ResultRecord:
-    memory_type: str
-    benchmark: str
-    payload: dict
-    source: Path
-
-
-def find_json_results(root: Path) -> Iterable[Path]:
-    for path in sorted(root.rglob("*.json")):
-        if path.is_file():
-            yield path
-
-
-def load_records(root: Path) -> List[ResultRecord]:
-    records: List[ResultRecord] = []
-    for json_path in find_json_results(root):
-        try:
-            payload = json.loads(json_path.read_text())
-        except json.JSONDecodeError:
-            continue
-
-        memory = payload.get("memory_type") or json_path.parent.name
-        benchmark = payload.get("benchmark") or json_path.stem.split("_")[0]
-
-        payload.setdefault("memory_type", memory)
-        payload.setdefault("benchmark", benchmark)
-        payload["source_file"] = str(json_path)
-
-        records.append(ResultRecord(memory, benchmark, payload, json_path))
-    return records
-
-
-def build_dataframe(records: List[ResultRecord]) -> pd.DataFrame:
-    if not records:
-        return pd.DataFrame()
-    rows = [rec.payload for rec in records]
-    df = pd.DataFrame(rows)
-    for column in df.columns:
-        if column in NUMERIC_EXCLUDE:
-            continue
-        df[column] = pd.to_numeric(df[column], errors="ignore")
-    return df
-
-
-def aggregate_metrics(df: pd.DataFrame) -> pd.DataFrame:
-    if df.empty:
-        return df
-    numeric_cols = df.select_dtypes(include=["number"]).columns.tolist()
-    grouped = (
-        df.groupby(["benchmark", "memory_type"], dropna=True)[numeric_cols]
-        .agg(["mean", "min", "max", "std"])
-        .reset_index()
-    )
-    grouped.columns = [
-        "_".join(col).rstrip("_")
-        if isinstance(col, tuple)
-        else col
-        for col in grouped.columns.to_flat_index()
-    ]
-    return grouped
-
-
-def write_summary_text(df: pd.DataFrame, summary_df: pd.DataFrame, output_dir: Path) -> None:
-    lines: List[str] = []
-    if df.empty:
-        lines.append("No experiment results were found.")
-    else:
-        lines.append("Experiment Summary")
-        lines.append("==================")
-        lines.append(f"Total runs: {len(df)}")
-        lines.append("")
-        for benchmark in sorted(df["benchmark"].unique()):
-            lines.append(f"Benchmark: {benchmark}")
-            sub = df[df["benchmark"] == benchmark]
-            for memory in sorted(sub["memory_type"].unique()):
-                lines.append(f"  Memory: {memory}")
-                subset = sub[sub["memory_type"] == memory]
-                if "execution_time" in subset:
-                    lines.append(
-                        f"    Execution time (s) avg={subset['execution_time'].mean():.3f} "
-                        f"min={subset['execution_time'].min():.3f} "
-                        f"max={subset['execution_time'].max():.3f}"
-                    )
-                if "avg_bandwidth" in subset:
-                    lines.append(
-                        f"    Avg bandwidth (MB/s) avg={subset['avg_bandwidth'].mean():.2f}"
-                    )
-                if "avg_latency" in subset:
-                    lines.append(
-                        f"    Avg latency (ns) avg={subset['avg_latency'].mean():.2f}"
-                    )
-            lines.append("")
-
-    output_dir.mkdir(parents=True, exist_ok=True)
-    (output_dir / "summary.txt").write_text("\n".join(lines))
-
-
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Analyze experiment results")
+def parse_args(argv: Iterable[str]) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Analyze experiment results.")
     parser.add_argument(
         "--input-dir",
         default="results",
-        help="Directory containing JSON result files",
+        help="Directory containing raw result JSON files (default: results)",
     )
     parser.add_argument(
         "--output-dir",
         default="results/analysis",
-        help="Directory for summary outputs",
+        help="Directory where analysis artifacts are written (default: results/analysis)",
     )
-    return parser.parse_args()
+    parser.add_argument(
+        "--metrics",
+        nargs="+",
+        default=DEFAULT_METRICS,
+        help="Metrics to include in the analysis (default: all known metrics)",
+    )
+    parser.add_argument(
+        "--csv",
+        default="summary.csv",
+        help="Filename for CSV summary (default: summary.csv)",
+    )
+    parser.add_argument(
+        "--json",
+        default="summary.json",
+        help="Filename for JSON summary (default: summary.json)",
+    )
+    return parser.parse_args(list(argv))
 
 
-def main() -> None:
-    args = parse_args()
-    input_dir = Path(args.input_dir).resolve()
-    output_dir = Path(args.output_dir).resolve()
-
-    records = load_records(input_dir)
-    df = build_dataframe(records)
-
-    if df.empty:
-        print(f"No valid JSON results found under {input_dir}")
-        output_dir.mkdir(parents=True, exist_ok=True)
-        (output_dir / "summary.txt").write_text("No experiment results were found.")
+def write_csv(path: Path, rows: List[dict]) -> None:
+    """Dump aggregated statistics to CSV."""
+    if not rows:
         return
+    fieldnames = sorted({key for row in rows for key in row.keys()})
+    with path.open("w", newline="") as csvfile:
+        writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(rows)
 
-    df.to_csv(output_dir / "latest_runs.csv", index=False)
 
-    summary_df = aggregate_metrics(df)
-    summary_df.to_csv(output_dir / "summary_metrics.csv", index=False)
+def main(argv: Iterable[str]) -> int:
+    args = parse_args(argv)
+    input_dir = Path(args.input_dir)
+    output_dir = Path(args.output_dir)
 
-    write_summary_text(df, summary_df, output_dir)
+    records = load_results(input_dir)
+    if not records:
+        print(f"No result files found in {input_dir}", file=sys.stderr)
+        return 1
 
-    print(f"Wrote analysis artifacts to {output_dir}")
+    grouped = group_records(records)
+    summaries = aggregate_statistics(grouped, args.metrics)
+
+    ensure_dir(output_dir)
+
+    json_path = output_dir / args.json
+    csv_path = output_dir / args.csv
+    write_json(json_path, summaries)
+    write_csv(csv_path, summaries)
+
+    print(f"Wrote JSON summary to {json_path}")
+    print(f"Wrote CSV summary to {csv_path}")
+    print("Top-level aggregates:")
+    for row in summaries:
+        memory_type = row["memory_type"]
+        benchmark = row["benchmark"]
+        samples = row["samples"]
+        sim = row.get("sim_seconds_mean")
+        bandwidth = row.get("avg_bandwidth_mean")
+        latency = row.get("avg_latency_mean")
+        def _format(value: object) -> str:
+            return f"{value:.4f}" if isinstance(value, (int, float)) else "n/a"
+        print(
+            f"  - {benchmark}/{memory_type}: samples={samples}, "
+            f"sim_seconds={_format(sim)} avg_bandwidth={_format(bandwidth)}GB/s "
+            f"avg_latency={_format(latency)}ns"
+        )
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main(sys.argv[1:]))

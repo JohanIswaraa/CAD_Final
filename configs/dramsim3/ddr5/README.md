@@ -17,7 +17,7 @@ Common assumptions across the three bins:
 - Open-page policy with FR-FCFS scheduler
 - Per-bank command queues
 
-To use these from GEM5, point the DRAMSim3 wrapper to the desired `.ini` file, e.g.:
+To use these from GEM5, point the DRAMSim3 wrapper to the desired `.ini` file, for example:
 
 ```bash
 --dramsim3-ini=configs/dramsim3/ddr5/DDR5_16Gb_x8_5600.ini
