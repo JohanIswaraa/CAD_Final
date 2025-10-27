@@ -23,8 +23,10 @@ from m5.objects import DRAMSim3
 
 from riscv_cpu import create_riscv_system, run_simulation
 
+# Default INI files bundled with the Docker image; override via CLI/env if needed.
 DEFAULT_DEVICE_CONFIG = "/opt/dramsim3/configs/DDR4_8Gb_x8_3200.ini"
 DEFAULT_SYSTEM_CONFIG = "/opt/dramsim3/configs/system.ini"
+# Store DRAMSim3 bookkeeping separate from gem5 stats for easier collection.
 DEFAULT_OUTPUT_DIR = "logs/dramsim3/ddr4"
 
 

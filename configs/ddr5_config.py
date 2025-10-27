@@ -22,8 +22,10 @@ from m5.objects import DRAMSim3
 
 from riscv_cpu import create_riscv_system, run_simulation
 
+# Default INI files that ship with the container build.
 DEFAULT_DEVICE_CONFIG = "/opt/dramsim3/configs/DDR5_16Gb_x8_6400.ini"
 DEFAULT_SYSTEM_CONFIG = "/opt/dramsim3/configs/system.ini"
+# Separate per-memory logging keeps post-processing scripts simple.
 DEFAULT_OUTPUT_DIR = "logs/dramsim3/ddr5"
 
 

@@ -21,8 +21,10 @@ from m5.objects import DRAMSim3
 
 from riscv_cpu import create_riscv_system, run_simulation
 
+# Mirror the default DRAMSim3 INI bundle installed in the Docker image.
 DEFAULT_DEVICE_CONFIG = "/opt/dramsim3/configs/HBM2_8Hi_4Gb_x128_2Gbps.ini"
 DEFAULT_SYSTEM_CONFIG = "/opt/dramsim3/configs/system.ini"
+# Keep HBM2 traces isolated so they do not overwrite DDRx logs.
 DEFAULT_OUTPUT_DIR = "logs/dramsim3/hbm2"
 
 
