@@ -4,7 +4,7 @@ FROM ubuntu:22.04 as base
 # Set environment variables
 ENV DEBIAN_FRONTEND=noninteractive
 ENV GEM5_HOME=/opt/gem5
-ENDRAMSIM3_HOME=/opt/dramsim3
+ENV DRAMSIM3_HOME=/opt/dramsim3
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y \
