@@ -82,10 +82,11 @@ CAD/
 ├── README.md                 # This file
 ├── CADProject.txt           # Original project proposal
 │
-├── scripts/                  # Experiment automation
+├── scripts/                  # Experiment automation & analysis
 │   ├── run_single_experiment.py
-│   ├── analyze_results.py    # [TODO]
-│   └── generate_plots.py     # [TODO]
+│   ├── analyze_results.py    # Result aggregation
+│   ├── detect_regressions.py # Baseline comparisons
+│   └── generate_report.py    # Markdown report builder
 │
 ├── configs/                  # GEM5 configurations
 │   ├── ddr4_config.py        # [TODO]
@@ -120,6 +121,15 @@ CAD/
 | `./run_experiment.sh analyze` | Analyze collected results |
 | `./run_experiment.sh clean` | Clean up Docker resources |
 | `./run_experiment.sh help` | Show help message |
+
+## 📈 Analysis Utilities
+
+- `python3 scripts/analyze_results.py --input-dir results --output-dir results/analysis`  
+  Aggregate JSON outputs and write CSV/JSON summaries.
+- `python3 scripts/detect_regressions.py --baseline results_baseline --current results`  
+  Compare a baseline directory against the latest results and flag degradations.
+- `python3 scripts/generate_report.py --input-dir results --output results/analysis/report.md`  
+  Produce a Markdown summary highlighting top-performing memory configurations.
 
 ## 📊 Experiment Configuration
 
@@ -161,13 +171,13 @@ CAD/
 
 ### Medium Priority (Week 3-4)
 - [ ] **Create experiment scripts**
-  - [ ] `scripts/analyze_results.py` - Results analysis and visualization
+  - [x] `scripts/analyze_results.py` - Results analysis and visualization
   - [ ] `scripts/generate_plots.py` - Performance comparison charts
   - [ ] `scripts/batch_runner.py` - Batch experiment execution
 
 - [ ] **Add DDR5 memory configurations**
   - [ ] Research DDR5 timing parameters
-  - [ ] Create DDR5 DRAMSim3 config files
+  - [x] Create DDR5 DRAMSim3 config files
   - [ ] Validate DDR5 configurations
 
 - [ ] **Create validation tests**
@@ -177,9 +187,9 @@ CAD/
 
 ### Low Priority (Week 5-6)
 - [ ] **Enhance analysis tools**
-  - [ ] Statistical analysis scripts
-  - [ ] Performance regression detection
-  - [ ] Automated report generation
+  - [x] Statistical analysis scripts
+  - [x] Performance regression detection
+  - [x] Automated report generation
 
 - [ ] **Add more benchmarks**
   - [ ] Additional TinyML algorithms
