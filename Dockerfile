@@ -30,6 +30,8 @@ RUN apt-get update && apt-get install -y \
     vim \
     nano \
     htop \
+    gcc-riscv64-linux-gnu \
+    g++-riscv64-linux-gnu \
     && rm -rf /var/lib/apt/lists/*
 
 # Create working directory
@@ -65,6 +67,7 @@ COPY --from=dramsim3-builder /opt/dramsim3 /opt/dramsim3
 ENV GEM5_HOME=/opt/gem5
 ENV DRAMSIM3_HOME=/opt/dramsim3
 ENV PATH=$PATH:/opt/gem5/build/RISCV
+ENV RISCV_CROSS_COMPILE=riscv64-linux-gnu-
 
 # Create experiment directories
 RUN mkdir -p /workspace/experiments/{ddr4,ddr5,hbm2}

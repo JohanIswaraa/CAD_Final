@@ -67,16 +67,33 @@ run_experiment() {
         --output results/$memory_type/${benchmark}_${memory_type}.json
 }
 
+# Function to build benchmarks
+build_benchmarks() {
+    print_status "Building benchmarks..."
+
+    docker-compose run --rm cad-experiment bash /workspace/scripts/build_benchmarks.sh
+
+    if [ $? -ne 0 ]; then
+        print_error "Failed to build benchmarks"
+        exit 1
+    fi
+
+    print_success "Benchmarks built successfully"
+}
+
 # Function to run all experiments
 run_all_experiments() {
     print_status "Running all experiments..."
-    
+
+    # Build benchmarks first
+    build_benchmarks
+
     # Memory types
     memory_types=("ddr4" "ddr5" "hbm2")
-    
+
     # Benchmarks
     benchmarks=("tinyml" "conv2d")
-    
+
     # Run experiments
     for memory_type in "${memory_types[@]}"; do
         for benchmark in "${benchmarks[@]}"; do
@@ -101,6 +118,9 @@ case "${1:-help}" in
         print_status "Building Docker image..."
         docker-compose build
         print_success "Docker image built successfully!"
+        ;;
+    "compile")
+        build_benchmarks
         ;;
     "run")
         run_all_experiments
@@ -131,7 +151,8 @@ case "${1:-help}" in
         echo ""
         echo "Commands:"
         echo "  build     - Build Docker image"
-        echo "  run       - Run all experiments"
+        echo "  compile   - Compile benchmarks for RISC-V"
+        echo "  run       - Run all experiments (includes compilation)"
         echo "  analyze   - Analyze results"
         echo "  shell     - Start interactive shell"
         echo "  jupyter   - Start Jupyter notebook"
@@ -140,6 +161,7 @@ case "${1:-help}" in
         echo ""
         echo "Examples:"
         echo "  $0 build"
+        echo "  $0 compile"
         echo "  $0 run"
         echo "  $0 shell"
         ;;

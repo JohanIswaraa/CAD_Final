@@ -14,13 +14,20 @@ from pathlib import Path
 
 def run_gem5_simulation(memory_type, benchmark, config_file, output_file):
     """Run GEM5 simulation with specified parameters"""
-    
-    # GEM5 command
+
+    # Check if benchmark exists
+    benchmark_path = f"benchmarks/build/{benchmark}.elf"
+    if not os.path.exists(benchmark_path):
+        print(f"Error: Benchmark file not found: {benchmark_path}")
+        print("Please run './scripts/build_benchmarks.sh' first to compile benchmarks")
+        return None
+
+    # GEM5 command - use full path to gem5.opt
     gem5_cmd = [
-        "gem5.opt",
+        "/opt/gem5/build/RISCV/gem5.opt",
         "--outdir", f"results/{memory_type}",
         config_file,
-        f"benchmarks/{benchmark}.elf"
+        benchmark_path
     ]
     
     print(f"Running GEM5 simulation: {' '.join(gem5_cmd)}")

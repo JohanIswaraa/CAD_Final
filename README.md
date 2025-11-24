@@ -115,6 +115,7 @@ CAD/
 | Command | Description |
 |---------|-------------|
 | `./run_experiment.sh build` | Build Docker image with GEM5 and DRAMSim3 |
+| `./run_experiment.sh compile` | Compile benchmarks for RISC-V |
 | `./run_experiment.sh run` | Run all experiments (DDR4, DDR5, HBM2) |
 | `./run_experiment.sh shell` | Start interactive shell in container |
 | `./run_experiment.sh jupyter` | Start Jupyter notebook for analysis |
@@ -153,21 +154,21 @@ CAD/
 ## 🚧 TODO List
 
 ### High Priority (Week 1-2)
-- [ ] **Create GEM5 configuration files**
-  - [ ] `configs/ddr4_config.py` - DDR4 memory configuration
-  - [ ] `configs/ddr5_config.py` - DDR5 memory configuration  
-  - [ ] `configs/hbm2_config.py` - HBM2 memory configuration
-  - [ ] `configs/riscv_cpu.py` - RISC-V O3CPU configuration
+- [x] **Create GEM5 configuration files**
+  - [x] `configs/ddr4_config.py` - DDR4 memory configuration
+  - [x] `configs/ddr5_config.py` - DDR5 memory configuration
+  - [x] `configs/hbm2_config.py` - HBM2 memory configuration
+  - [x] `configs/riscv_cpu.py` - RISC-V O3CPU configuration
 
-- [ ] **Create benchmark programs**
-  - [ ] `benchmarks/tinyml/tinyml.c` - TinyML algorithm implementation
-  - [ ] `benchmarks/conv2d/conv2d.c` - Conv2D algorithm implementation
-  - [ ] `benchmarks/Makefile` - Build system for benchmarks
+- [x] **Create benchmark programs**
+  - [x] `benchmarks/tinyml/tinyml.c` - TinyML algorithm implementation
+  - [x] `benchmarks/conv2d/conv2d.c` - Conv2D algorithm implementation
+  - [x] `benchmarks/Makefile` - Build system for benchmarks
 
-- [ ] **Set up RISC-V toolchain**
-  - [ ] Install RISC-V GCC compiler
-  - [ ] Create cross-compilation scripts
-  - [ ] Test benchmark compilation
+- [x] **Set up RISC-V toolchain**
+  - [x] Install RISC-V GCC compiler
+  - [x] Create cross-compilation scripts
+  - [x] Test benchmark compilation
 
 ### Medium Priority (Week 3-4)
 - [ ] **Create experiment scripts**
@@ -186,7 +187,7 @@ CAD/
   - [ ] `tests/integration_test.py` - End-to-end test
 
 ### Low Priority (Week 5-6)
-- [ ] **Enhance analysis tools**
+- [x] **Enhance analysis tools**
   - [x] Statistical analysis scripts
   - [x] Performance regression detection
   - [x] Automated report generation
@@ -196,14 +197,20 @@ CAD/
   - [ ] Different Conv2D kernel sizes
   - [ ] Memory-intensive workloads
 
-- [ ] **Documentation**
-  - [ ] API documentation
-  - [ ] Troubleshooting guide
-  - [ ] Performance tuning guide
+- [x] **Documentation**
+  - [x] API documentation
+  - [x] Troubleshooting guide
+  - [x] Performance tuning guide
 
-## 🔍 Troubleshooting
+## 📖 Documentation
 
-### Common Issues
+### Comprehensive Guides
+
+- **[API Documentation](docs/API.md)** - Detailed API reference for all modules and scripts
+- **[Troubleshooting Guide](docs/TROUBLESHOOTING.md)** - Solutions to common issues and problems
+- **[Performance Tuning Guide](docs/PERFORMANCE_TUNING.md)** - Optimization strategies for faster simulations
+
+### Quick Troubleshooting
 
 #### Docker Build Fails
 ```bash
@@ -224,7 +231,7 @@ docker system prune -a
 docker-compose run --rm cad-experiment ls -la /opt/gem5/build/RISCV/
 
 # Check benchmark compilation
-docker-compose run --rm cad-experiment file benchmarks/tinyml.elf
+docker-compose run --rm cad-experiment file benchmarks/build/tinyml.elf
 
 # Check configuration syntax
 docker-compose run --rm cad-experiment python3 -m py_compile configs/ddr4_config.py
@@ -238,10 +245,11 @@ docker-compose run --rm cad-experiment python3 -m py_compile configs/ddr4_config
 ```
 
 ### Getting Help
-1. Check the logs: `docker-compose logs cad-experiment`
-2. Run interactive shell: `./run_experiment.sh shell`
-3. Check GEM5 documentation: `/opt/gem5/docs/`
-4. Check DRAMSim3 documentation: `/opt/dramsim3/README.md`
+1. Check the [Troubleshooting Guide](docs/TROUBLESHOOTING.md) for detailed solutions
+2. Check the logs: `docker-compose logs cad-experiment`
+3. Run interactive shell: `./run_experiment.sh shell`
+4. Check GEM5 documentation: `/opt/gem5/docs/`
+5. Check DRAMSim3 documentation: `/opt/dramsim3/README.md`
 
 ## 📈 Expected Results
 

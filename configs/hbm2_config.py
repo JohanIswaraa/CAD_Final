@@ -15,7 +15,13 @@ from __future__ import annotations
 
 import argparse
 import os
+import sys
 from pathlib import Path
+
+# Add configs directory to Python path for imports
+CONFIGS_DIR = Path(__file__).resolve().parent
+if str(CONFIGS_DIR) not in sys.path:
+    sys.path.insert(0, str(CONFIGS_DIR))
 
 from m5.objects import DRAMSim3
 
