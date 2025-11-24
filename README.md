@@ -171,20 +171,20 @@ CAD/
   - [x] Test benchmark compilation
 
 ### Medium Priority (Week 3-4)
-- [ ] **Create experiment scripts**
+- [x] **Create experiment scripts**
   - [x] `scripts/analyze_results.py` - Results analysis and visualization
-  - [ ] `scripts/generate_plots.py` - Performance comparison charts
-  - [ ] `scripts/batch_runner.py` - Batch experiment execution
+  - [x] `scripts/generate_plots.py` - Performance comparison charts
+  - [x] `scripts/batch_runner.py` - Batch experiment execution
 
 - [ ] **Add DDR5 memory configurations**
   - [ ] Research DDR5 timing parameters
   - [x] Create DDR5 DRAMSim3 config files
   - [ ] Validate DDR5 configurations
 
-- [ ] **Create validation tests**
-  - [ ] `tests/test_configurations.py` - Validate GEM5 configs
-  - [ ] `tests/test_benchmarks.py` - Validate benchmark programs
-  - [ ] `tests/integration_test.py` - End-to-end test
+- [x] **Create validation tests**
+  - [x] `tests/test_configurations.py` - Validate GEM5 configs
+  - [x] `tests/test_benchmarks.py` - Validate benchmark programs
+  - [x] `tests/integration_test.py` - End-to-end test
 
 ### Low Priority (Week 5-6)
 - [x] **Enhance analysis tools**
