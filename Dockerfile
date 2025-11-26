@@ -46,9 +46,9 @@ FROM base as gem5-builder
 WORKDIR /opt
 RUN git clone https://github.com/gem5/gem5.git
 WORKDIR /opt/gem5
-# Limit parallel jobs for 8GB RAM systems (gem5 uses ~2-4GB per job)
-# Using -j2 to stay safely within 8GB RAM limit
-RUN scons build/RISCV/gem5.opt -j2
+# For 32GB RAM with i9 (8+ cores): use -j8 for parallel compilation
+# Each gem5 compile job uses ~2-4GB RAM, so 8 jobs = ~16-32GB
+RUN scons build/RISCV/gem5.opt -j8
 
 # Stage 2: Build DRAMSim3
 FROM base as dramsim3-builder

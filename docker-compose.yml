@@ -16,15 +16,15 @@ services:
       - DRAMSIM3_HOME=/opt/dramsim3
       - PYTHONPATH=/opt/gem5/src/python:/opt/dramsim3
     working_dir: /workspace
-    # Resource limits (adjust based on your system)
+    # Resource limits for 32GB RAM / i9 system
     deploy:
       resources:
         limits:
-          cpus: '4.0'
-          memory: 8G
+          cpus: '8.0'
+          memory: 28G
         reservations:
-          cpus: '2.0'
-          memory: 4G
+          cpus: '4.0'
+          memory: 16G
     # Keep container running
     tty: true
     stdin_open: true
