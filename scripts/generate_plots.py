@@ -35,7 +35,17 @@ def load_results(input_dir: Path) -> pd.DataFrame:
     records = load_json_results(input_dir)
     if not records:
         return pd.DataFrame()
-    return pd.DataFrame(records)
+
+    # Convert ResultRecord objects to dicts for DataFrame
+    rows = []
+    for rec in records:
+        row = {
+            "memory_type": rec.memory_type,
+            "benchmark": rec.benchmark,
+        }
+        row.update(rec.metrics)
+        rows.append(row)
+    return pd.DataFrame(rows)
 
 
 def metrics_to_plot(df: pd.DataFrame) -> List[str]:

@@ -48,10 +48,14 @@ def _parse_single_record(payload: dict, json_path: Path) -> Optional[ResultRecor
     memory_type = str(payload.get("memory_type", "unknown"))
     benchmark = str(payload.get("benchmark", "unknown"))
     metrics = {}
-    for metric in DEFAULT_METRICS:
-        value = payload.get(metric)
+
+    # Extract all numeric values as metrics (not just predefined ones)
+    for key, value in payload.items():
+        if key in ("memory_type", "benchmark"):
+            continue
         if isinstance(value, (int, float)):
-            metrics[metric] = float(value)
+            metrics[key] = float(value)
+
     return ResultRecord(memory_type, benchmark, metrics, json_path)
 
 
