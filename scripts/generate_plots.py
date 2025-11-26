@@ -30,10 +30,12 @@ def load_results(input_dir: Path) -> pd.DataFrame:
     if csv_path:
         return pd.read_csv(csv_path)
 
-    from analyze_results import load_records, build_dataframe  # type: ignore
+    from result_utils import load_results as load_json_results  # type: ignore
 
-    records = load_records(input_dir)
-    return build_dataframe(records)
+    records = load_json_results(input_dir)
+    if not records:
+        return pd.DataFrame()
+    return pd.DataFrame(records)
 
 
 def metrics_to_plot(df: pd.DataFrame) -> List[str]:
