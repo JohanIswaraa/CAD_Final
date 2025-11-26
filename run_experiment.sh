@@ -59,7 +59,7 @@ run_experiment() {
     
     print_status "Running experiment: $memory_type with $benchmark"
     
-    docker-compose run --rm cad-experiment \
+    MSYS_NO_PATHCONV=1 docker-compose run --rm cad-experiment \
         python3 scripts/run_single_experiment.py \
         --memory-type $memory_type \
         --benchmark $benchmark \
@@ -71,7 +71,7 @@ run_experiment() {
 build_benchmarks() {
     print_status "Building benchmarks..."
 
-    docker-compose run --rm cad-experiment bash /workspace/scripts/build_benchmarks.sh
+    MSYS_NO_PATHCONV=1 docker-compose run --rm cad-experiment bash /workspace/scripts/build_benchmarks.sh
 
     if [ $? -ne 0 ]; then
         print_error "Failed to build benchmarks"
@@ -106,7 +106,7 @@ run_all_experiments() {
 analyze_results() {
     print_status "Analyzing results..."
     
-    docker-compose run --rm cad-experiment \
+    MSYS_NO_PATHCONV=1 docker-compose run --rm cad-experiment \
         python3 scripts/analyze_results.py \
         --input-dir results/ \
         --output-dir results/analysis/
@@ -132,7 +132,7 @@ case "${1:-help}" in
         ;;
     "shell")
         print_status "Starting interactive shell..."
-        docker-compose run --rm cad-experiment /bin/bash
+        MSYS_NO_PATHCONV=1 docker-compose run --rm cad-experiment //bin/bash
         ;;
     "jupyter")
         print_status "Starting Jupyter notebook..."
