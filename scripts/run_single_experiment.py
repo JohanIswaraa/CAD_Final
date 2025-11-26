@@ -55,29 +55,125 @@ def run_gem5_simulation(memory_type, benchmark, config_file, output_file):
     return metrics
 
 def extract_metrics(stats_file):
-    """Extract performance metrics from GEM5 stats.txt"""
+    """
+    Extract performance metrics from GEM5 stats.txt
+
+    Required metrics per CADProject_CONTEXT.txt:
+    - Execution time (sim_seconds)
+    - Average bandwidth
+    - Average memory latency
+    - Row buffer hit rate
+    """
     metrics = {}
-    
+
     try:
         with open(stats_file, 'r') as f:
-            for line in f:
-                if 'sim_seconds' in line:
-                    metrics['sim_seconds'] = float(line.split()[1])
-                elif 'system.cpu.icache.overall_miss_rate::total' in line:
-                    metrics['icache_miss_rate'] = float(line.split()[1])
-                elif 'system.cpu.dcache.overall_miss_rate::total' in line:
-                    metrics['dcache_miss_rate'] = float(line.split()[1])
-                elif 'system.mem_ctrls.bytes_read::total' in line:
-                    metrics['bytes_read'] = int(line.split()[1])
-                elif 'system.mem_ctrls.bytes_written::total' in line:
-                    metrics['bytes_written'] = int(line.split()[1])
-                elif 'system.mem_ctrls.avg_bandwidth::total' in line:
-                    metrics['avg_bandwidth'] = float(line.split()[1])
-                elif 'system.mem_ctrls.avg_latency::total' in line:
-                    metrics['avg_latency'] = float(line.split()[1])
+            content = f.read()
+
+        for line in content.split('\n'):
+            line = line.strip()
+            if not line or line.startswith('#'):
+                continue
+
+            parts = line.split()
+            if len(parts) < 2:
+                continue
+
+            stat_name = parts[0]
+            try:
+                stat_value = float(parts[1])
+            except (ValueError, IndexError):
+                continue
+
+            # Execution time
+            if stat_name == 'simSeconds' or stat_name == 'sim_seconds':
+                metrics['sim_seconds'] = stat_value
+
+            # Cache miss rates
+            elif 'icache' in stat_name and 'overallMissRate' in stat_name and '::total' in stat_name:
+                metrics['icache_miss_rate'] = stat_value
+            elif 'dcache' in stat_name and 'overallMissRate' in stat_name and '::total' in stat_name:
+                metrics['dcache_miss_rate'] = stat_value
+
+            # Memory controller stats - try multiple naming conventions
+            # Bytes read/written
+            elif 'mem_ctrl' in stat_name and 'bytesRead' in stat_name and '::total' in stat_name:
+                metrics['bytes_read'] = int(stat_value)
+            elif 'mem_ctrl' in stat_name and 'bytesWritten' in stat_name and '::total' in stat_name:
+                metrics['bytes_written'] = int(stat_value)
+
+            # Average bandwidth (bytes/second)
+            elif 'mem_ctrl' in stat_name and 'bwRead' in stat_name and '::total' in stat_name:
+                metrics['avg_read_bandwidth'] = stat_value
+            elif 'mem_ctrl' in stat_name and 'bwWrite' in stat_name and '::total' in stat_name:
+                metrics['avg_write_bandwidth'] = stat_value
+            elif 'mem_ctrl' in stat_name and 'bwTotal' in stat_name and '::total' in stat_name:
+                metrics['avg_bandwidth'] = stat_value
+
+            # Average memory latency (in ticks or ns)
+            elif 'mem_ctrl' in stat_name and 'avgRdBW' in stat_name:
+                metrics['avg_read_bandwidth'] = stat_value
+            elif 'mem_ctrl' in stat_name and 'avgWrBW' in stat_name:
+                metrics['avg_write_bandwidth'] = stat_value
+
+            # DRAM specific stats
+            elif 'dram' in stat_name.lower():
+                # Row buffer hit rate
+                if 'readRowHits' in stat_name:
+                    metrics['read_row_hits'] = int(stat_value)
+                elif 'writeRowHits' in stat_name:
+                    metrics['write_row_hits'] = int(stat_value)
+                elif 'readRowHitRate' in stat_name:
+                    metrics['read_row_hit_rate'] = stat_value
+                elif 'writeRowHitRate' in stat_name:
+                    metrics['write_row_hit_rate'] = stat_value
+                # Read/write latency
+                elif 'avgRdQLen' in stat_name:
+                    metrics['avg_read_queue_len'] = stat_value
+                elif 'avgWrQLen' in stat_name:
+                    metrics['avg_write_queue_len'] = stat_value
+                elif 'totQLat' in stat_name:
+                    metrics['total_queue_latency'] = stat_value
+                elif 'totMemAccLat' in stat_name:
+                    metrics['total_mem_access_latency'] = stat_value
+                elif 'avgMemAccLat' in stat_name:
+                    metrics['avg_mem_latency'] = stat_value
+                # Total reads/writes
+                elif 'numReads' in stat_name and '::total' in stat_name:
+                    metrics['num_reads'] = int(stat_value)
+                elif 'numWrites' in stat_name and '::total' in stat_name:
+                    metrics['num_writes'] = int(stat_value)
+
+            # Alternative stat names (gem5 versions vary)
+            elif 'averageLatency' in stat_name or 'avgLatency' in stat_name:
+                if 'mem_ctrl' in stat_name or 'mem_ctrls' in stat_name:
+                    metrics['avg_latency'] = stat_value
+            elif 'averageBandwidth' in stat_name or 'avgBandwidth' in stat_name:
+                if 'mem_ctrl' in stat_name or 'mem_ctrls' in stat_name:
+                    metrics['avg_bandwidth'] = stat_value
+
     except FileNotFoundError:
         print(f"Warning: Stats file {stats_file} not found")
-    
+    except Exception as e:
+        print(f"Warning: Error parsing stats file: {e}")
+
+    # Calculate derived metrics if possible
+    if 'read_row_hits' in metrics and 'num_reads' in metrics and metrics['num_reads'] > 0:
+        metrics['read_row_hit_rate'] = metrics['read_row_hits'] / metrics['num_reads']
+    if 'write_row_hits' in metrics and 'num_writes' in metrics and metrics['num_writes'] > 0:
+        metrics['write_row_hit_rate'] = metrics['write_row_hits'] / metrics['num_writes']
+
+    # Combined row buffer hit rate
+    total_hits = metrics.get('read_row_hits', 0) + metrics.get('write_row_hits', 0)
+    total_accesses = metrics.get('num_reads', 0) + metrics.get('num_writes', 0)
+    if total_accesses > 0:
+        metrics['row_buffer_hit_rate'] = total_hits / total_accesses
+
+    # Calculate total bandwidth if components available
+    if 'avg_read_bandwidth' in metrics and 'avg_write_bandwidth' in metrics:
+        if 'avg_bandwidth' not in metrics:
+            metrics['avg_bandwidth'] = metrics['avg_read_bandwidth'] + metrics['avg_write_bandwidth']
+
     return metrics
 
 def main():
