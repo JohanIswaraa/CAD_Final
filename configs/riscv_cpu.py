@@ -12,14 +12,14 @@ Helper utilities for building a RISC-V O3CPU system for gem5 experiments.
 The create_riscv_system() function wires together:
   * O3CPU with simple private L1 caches and a shared L2
   * SystemXBar / L2XBar interconnect
-  * A caller-provided memory controller (e.g., DRAMSim3 instance)
+  * A caller-provided memory controller (e.g., DDR4_2400_16x4 instance)
 
 Example usage in a configuration script::
 
     from riscv_cpu import create_riscv_system, run_simulation
-    from m5.objects import DRAMSim3
+    from m5.objects import DDR4_2400_16x4
 
-    dram = DRAMSim3()
+    dram = DDR4_2400_16x4()
     system = create_riscv_system(binary_path="/path/to/app.elf",
                                  memory_controller=dram,
                                  mem_size="4GB")
@@ -35,6 +35,7 @@ from m5.objects import (
     AddrRange,
     Cache,
     L2XBar,
+    MemCtrl,
     O3CPU,
     Process,
     Root,
@@ -120,7 +121,7 @@ def create_riscv_system(
 
     Args:
         binary_path: Path to the RISC-V binary to execute.
-        memory_controller: A configured gem5 memory controller instance.
+        memory_controller: A configured gem5 DRAM interface instance (e.g., DDR4_2400_16x4).
         cpu_clock: CPU clock frequency (default 2 GHz).
         cpu_voltage: Voltage domain level for the CPU clock domain.
         mem_size: Size of the system memory range.
@@ -160,11 +161,11 @@ def create_riscv_system(
     system.l2cache.connect_cpu_side(system.l2bus)
     system.l2cache.connect_mem_side(system.membus)
 
-    if not hasattr(memory_controller, "range"):
-        raise ValueError("memory_controller must expose a 'range' attribute")
-
+    # Set up the memory controller
+    # GEM5's built-in DRAM interfaces (DDR4_2400_16x4, etc.) need to be wrapped in MemCtrl
     memory_controller.range = system.mem_ranges[0]
-    system.mem_ctrl = memory_controller
+    system.mem_ctrl = MemCtrl()
+    system.mem_ctrl.dram = memory_controller
     system.mem_ctrl.port = system.membus.mem_side_ports
 
     system.system_port = system.membus.cpu_side_ports
