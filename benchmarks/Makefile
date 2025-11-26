@@ -37,7 +37,7 @@ $(conv2d_BIN): $(conv2d_SRC) | $(OUT_DIR)
 	$(CC) $(CFLAGS) $(ARCH_FLAGS) -o $@ $< $(LDFLAGS) $(LINK_FLAGS)
 
 $(tinyml_BIN): $(tinyml_SRC) | $(OUT_DIR)
-	$(CC) $(CFLAGS) $(ARCH_FLAGS) -lm -o $@ $< $(LDFLAGS) $(LINK_FLAGS)
+	$(CC) $(CFLAGS) $(ARCH_FLAGS) -o $@ $< $(LDFLAGS) $(LINK_FLAGS) -lm
 
 clean:
 	rm -rf $(OUT_DIR)
