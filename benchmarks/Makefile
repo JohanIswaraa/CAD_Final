@@ -1,7 +1,7 @@
 ## Basic build system for benchmark programs.
 
-CROSS_COMPILE ?=
-CC ?= $(CROSS_COMPILE)gcc
+CROSS_COMPILE ?= riscv64-linux-gnu-
+CC := $(CROSS_COMPILE)gcc
 
 OUT_DIR ?= build
 BENCHMARKS := conv2d tinyml
@@ -11,13 +11,8 @@ conv2d_BIN := $(OUT_DIR)/conv2d.elf
 tinyml_SRC := tinyml/tinyml.c
 tinyml_BIN := $(OUT_DIR)/tinyml.elf
 
-RISCV_ARCH_FLAGS ?= -march=rv64gc -mabi=lp64d
-RISCV_LINK_FLAGS ?= -static
-
-ifneq ($(CROSS_COMPILE),)
-ARCH_FLAGS ?= $(RISCV_ARCH_FLAGS)
-LINK_FLAGS ?= $(RISCV_LINK_FLAGS)
-endif
+ARCH_FLAGS := -march=rv64gc -mabi=lp64d
+LINK_FLAGS := -static
 
 CFLAGS ?= -O3 -std=c11 -Wall -Wextra -pedantic
 LDFLAGS ?=
