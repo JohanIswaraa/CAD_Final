@@ -39,6 +39,7 @@ from m5.objects import (
     O3CPU,
     Process,
     Root,
+    SEWorkload,
     SrcClockDomain,
     System,
     SystemXBar,
@@ -170,10 +171,12 @@ def create_riscv_system(
 
     system.system_port = system.membus.cpu_side_ports
 
+    # Set up workload for syscall emulation mode
+    system.workload = SEWorkload.init_compatible(binary_path)
+
     process = Process()
     process.cmd = [binary_path]
     system.cpu.workload = process
-    system.workload = process
     system.cpu.createThreads()
 
     # Hook up TLB page-table walkers directly to the memory bus.
