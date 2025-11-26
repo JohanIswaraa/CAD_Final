@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env python
 """Detect performance regressions by comparing baseline and current results."""
 
 from __future__ import annotations

@@ -63,7 +63,7 @@ run_experiment() {
     print_status "Running experiment: $memory_type with $benchmark"
     
     MSYS_NO_PATHCONV=1 docker-compose run --rm cad-experiment \
-        python3 scripts/run_single_experiment.py \
+        python scripts/run_single_experiment.py \
         --memory-type $memory_type \
         --benchmark $benchmark \
         --config $config \
@@ -113,7 +113,7 @@ analyze_results() {
     print_status "Analyzing results..."
 
     MSYS_NO_PATHCONV=1 docker-compose run --rm cad-experiment \
-        python3 scripts/analyze_results.py \
+        python scripts/analyze_results.py \
         --input-dir results/ \
         --output-dir results/analysis/
 }

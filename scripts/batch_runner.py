@@ -1,9 +1,9 @@
-#!/usr/bin/env python3
+#!/usr/bin/env python
 """
 Convenience utility to launch multiple experiments in sequence.
 
 Example::
-    python3 scripts/batch_runner.py --memory-types ddr4,ddr5 --benchmarks tinyml
+    python scripts/batch_runner.py --memory-types ddr4,ddr5 --benchmarks tinyml
 """
 
 from __future__ import annotations

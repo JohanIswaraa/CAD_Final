@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env python
 """Generate a Markdown performance report from experiment outputs."""
 
 from __future__ import annotations

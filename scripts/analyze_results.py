@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env python
 """
 Aggregate metrics from experiment result JSON files and emit summary tables.
 

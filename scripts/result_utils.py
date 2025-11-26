@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env python
 """Utility helpers for processing CAD project result files."""
 
 from __future__ import annotations

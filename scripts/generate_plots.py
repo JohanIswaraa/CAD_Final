@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env python
 """
 Create comparison plots for experiment metrics using aggregated JSON outputs.
 

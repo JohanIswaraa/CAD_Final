@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env python
 """
 Single Experiment Runner for CAD Memory Technology Study
 Runs a single experiment with specified memory type and benchmark
