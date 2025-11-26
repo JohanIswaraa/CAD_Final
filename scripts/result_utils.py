@@ -40,6 +40,21 @@ def discover_result_files(input_dir: Path) -> List[Path]:
     return sorted([p for p in input_dir.rglob("*.json") if p.is_file()])
 
 
+def _parse_single_record(payload: dict, json_path: Path) -> Optional[ResultRecord]:
+    """Parse a single result record from a dict payload."""
+    if not isinstance(payload, dict):
+        return None
+
+    memory_type = str(payload.get("memory_type", "unknown"))
+    benchmark = str(payload.get("benchmark", "unknown"))
+    metrics = {}
+    for metric in DEFAULT_METRICS:
+        value = payload.get(metric)
+        if isinstance(value, (int, float)):
+            metrics[metric] = float(value)
+    return ResultRecord(memory_type, benchmark, metrics, json_path)
+
+
 def load_results(input_dir: Path) -> List[ResultRecord]:
     """Load experiment results stored as JSON files."""
     records: List[ResultRecord] = []
@@ -50,14 +65,16 @@ def load_results(input_dir: Path) -> List[ResultRecord]:
             # Skip files with invalid JSON while keeping traceability.
             continue
 
-        memory_type = str(payload.get("memory_type", "unknown"))
-        benchmark = str(payload.get("benchmark", "unknown"))
-        metrics = {}
-        for metric in DEFAULT_METRICS:
-            value = payload.get(metric)
-            if isinstance(value, (int, float)):
-                metrics[metric] = float(value)
-        records.append(ResultRecord(memory_type, benchmark, metrics, json_path))
+        # Handle both single object and array of objects
+        if isinstance(payload, list):
+            for item in payload:
+                record = _parse_single_record(item, json_path)
+                if record:
+                    records.append(record)
+        elif isinstance(payload, dict):
+            record = _parse_single_record(payload, json_path)
+            if record:
+                records.append(record)
     return records
 
 
