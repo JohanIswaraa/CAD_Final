@@ -42,14 +42,17 @@ if ! command -v docker-compose &> /dev/null; then
 fi
 
 # Create necessary directories
-print_status "Creating necessary directories..."
 mkdir -p results/{ddr4,ddr5,hbm2}
 mkdir -p logs
 mkdir -p benchmarks
 
-# Build the Docker image
-print_status "Building Docker image..."
-docker-compose build
+# Function to check if Docker image exists
+check_docker_image() {
+    if ! docker images | grep -q "cad"; then
+        print_warning "Docker image not found. Building it first..."
+        docker-compose build
+    fi
+}
 
 # Function to run a single experiment
 run_experiment() {
@@ -69,9 +72,10 @@ run_experiment() {
 
 # Function to build benchmarks
 build_benchmarks() {
+    check_docker_image
     print_status "Building benchmarks..."
 
-    MSYS_NO_PATHCONV=1 docker-compose run --rm cad-experiment bash /workspace/scripts/build_benchmarks.sh
+    MSYS_NO_PATHCONV=1 docker-compose run --rm cad-experiment bash /workspace/scripts/build_benchmarks.sh $1
 
     if [ $? -ne 0 ]; then
         print_error "Failed to build benchmarks"
@@ -83,9 +87,10 @@ build_benchmarks() {
 
 # Function to run all experiments
 run_all_experiments() {
+    check_docker_image
     print_status "Running all experiments..."
 
-    # Build benchmarks first
+    # Build benchmarks first (will skip if already built)
     build_benchmarks
 
     # Memory types
@@ -104,8 +109,9 @@ run_all_experiments() {
 
 # Function to analyze results
 analyze_results() {
+    check_docker_image
     print_status "Analyzing results..."
-    
+
     MSYS_NO_PATHCONV=1 docker-compose run --rm cad-experiment \
         python3 scripts/analyze_results.py \
         --input-dir results/ \
@@ -134,6 +140,7 @@ case "${1:-help}" in
         print_success "Results analyzed!"
         ;;
     "shell")
+        check_docker_image
         print_status "Starting interactive shell..."
         MSYS_NO_PATHCONV=1 docker-compose run --rm cad-experiment //bin/bash
         ;;
