@@ -27,16 +27,21 @@ from result_utils import (
 
 
 def parse_args(argv: Iterable[str]) -> argparse.Namespace:
+    # Default to ../results relative to script location
+    script_dir = Path(__file__).resolve().parent
+    default_input = script_dir.parent / "results"
+    default_output = default_input / "analysis"
+
     parser = argparse.ArgumentParser(description="Analyze experiment results.")
     parser.add_argument(
         "--input-dir",
-        default="results",
-        help="Directory containing raw result JSON files (default: results)",
+        default=str(default_input),
+        help="Directory containing raw result JSON files (default: ../results)",
     )
     parser.add_argument(
         "--output-dir",
-        default="results/analysis",
-        help="Directory where analysis artifacts are written (default: results/analysis)",
+        default=str(default_output),
+        help="Directory where analysis artifacts are written (default: ../results/analysis)",
     )
     parser.add_argument(
         "--metrics",

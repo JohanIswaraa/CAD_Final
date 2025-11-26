@@ -89,15 +89,20 @@ def make_plots(df: pd.DataFrame, output_dir: Path) -> List[Path]:
 
 
 def parse_args() -> argparse.Namespace:
+    # Default to ../results relative to script location
+    script_dir = Path(__file__).resolve().parent
+    default_input = script_dir.parent / "results"
+    default_output = default_input / "analysis" / "plots"
+
     parser = argparse.ArgumentParser(description="Generate comparison plots")
     parser.add_argument(
         "--input-dir",
-        default="results",
+        default=str(default_input),
         help="Directory containing experiment outputs",
     )
     parser.add_argument(
         "--output-dir",
-        default="results/analysis/plots",
+        default=str(default_output),
         help="Directory for generated figures",
     )
     return parser.parse_args()
