@@ -178,6 +178,7 @@ def create_riscv_system(
     process.cmd = [binary_path]
     system.cpu.workload = process
     system.cpu.createThreads()
+    system.cpu.createInterruptController()
 
     # Hook up TLB page-table walkers directly to the memory bus.
     if hasattr(system.cpu, "itb") and hasattr(system.cpu.itb, "walker"):
