@@ -120,7 +120,10 @@ case "${1:-help}" in
         print_success "Docker image built successfully!"
         ;;
     "compile")
-        build_benchmarks
+        build_benchmarks "$2"
+        ;;
+    "rebuild")
+        build_benchmarks "--force"
         ;;
     "run")
         run_all_experiments
@@ -151,7 +154,8 @@ case "${1:-help}" in
         echo ""
         echo "Commands:"
         echo "  build     - Build Docker image"
-        echo "  compile   - Compile benchmarks for RISC-V"
+        echo "  compile   - Compile benchmarks for RISC-V (skips if up to date)"
+        echo "  rebuild   - Force recompile all benchmarks"
         echo "  run       - Run all experiments (includes compilation)"
         echo "  analyze   - Analyze results"
         echo "  shell     - Start interactive shell"
@@ -162,6 +166,8 @@ case "${1:-help}" in
         echo "Examples:"
         echo "  $0 build"
         echo "  $0 compile"
+        echo "  $0 compile --force   # Force recompile"
+        echo "  $0 rebuild           # Same as compile --force"
         echo "  $0 run"
         echo "  $0 shell"
         ;;
