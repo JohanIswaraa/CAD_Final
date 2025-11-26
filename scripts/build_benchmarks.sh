@@ -118,16 +118,14 @@ fi
 # Verify builds
 print_status "Verifying built binaries..."
 if [ -f "build/tinyml.elf" ]; then
-    print_success "tinyml.elf built successfully"
-    file build/tinyml.elf
+    print_success "tinyml.elf built successfully ($(ls -lh build/tinyml.elf | awk '{print $5}'))"
 else
     print_error "Failed to build tinyml.elf"
     exit 1
 fi
 
 if [ -f "build/conv2d.elf" ]; then
-    print_success "conv2d.elf built successfully"
-    file build/conv2d.elf
+    print_success "conv2d.elf built successfully ($(ls -lh build/conv2d.elf | awk '{print $5}'))"
 else
     print_error "Failed to build conv2d.elf"
     exit 1
