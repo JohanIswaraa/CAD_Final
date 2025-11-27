@@ -39,7 +39,11 @@ def run_gem5_simulation(memory_type, benchmark, config_file, output_file):
     
     # Check if simulation was successful
     if result.returncode != 0:
-        print(f"Error running simulation: {result.stderr}")
+        print(f"Error running simulation (return code {result.returncode}):")
+        print("=== STDOUT ===")
+        print(result.stdout)
+        print("=== STDERR ===")
+        print(result.stderr)
         return None
     
     # Extract performance metrics from GEM5 output
