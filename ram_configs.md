@@ -24,11 +24,12 @@ This document details all RAM configurations used in the CAD Memory Technology S
 | HBM2 4Gb x128 | `dramsim3/configs/HBM2_4Gb_x128.ini` |
 | HBM2 8Gb x128 | `dramsim3/configs/HBM2_8Gb_x128.ini` |
 
-### GEM5 Python Configs
-| Memory Type | Path | Controller Used |
-|-------------|------|-----------------|
-| DDR4 | `configs/ddr4_config.py` | `DDR4_2400_16x4` (gem5 built-in) |
-| HBM2 | `configs/hbm2_config.py` | `HBM_1000_4H_1x128` (gem5 built-in) |
+### GEM5 Python Configs (Using DRAMSim3)
+| Memory Type | Path | DRAMSim3 Config Used | Default Speed |
+|-------------|------|----------------------|---------------|
+| DDR4 | `configs/ddr4_config.py` | `DDR4_8Gb_x8_*.ini` | DDR4-3200 |
+| DDR5 | `configs/ddr5_config.py` | `DDR5_16Gb_x8_*.ini` | DDR5-6400 |
+| HBM2 | `configs/hbm2_config.py` | `HBM2_*Gb_x128.ini` | HBM2-8Gb |
 
 ---
 
@@ -414,25 +415,54 @@ HBM2 (High Bandwidth Memory 2) uses 3D-stacked DRAM dies with through-silicon vi
 
 ## Usage
 
-### Using DRAMSim3 Configs with GEM5
+All experiment configurations now use **DRAMSim3** for cycle-accurate memory simulation.
+
+### Running Experiments with DRAMSim3
 
 ```bash
-# DDR5 example
---dramsim3-ini=configs/dramsim3/ddr5/DDR5_16Gb_x8_5600.ini
-
-# DDR4 example
---dramsim3-ini=dramsim3/configs/DDR4_8Gb_x8_3200.ini
-
-# HBM2 example
---dramsim3-ini=dramsim3/configs/HBM2_8Gb_x128.ini
-```
-
-### Using GEM5 Built-in Memory Controllers
-
-```bash
-# DDR4 (uses DDR4_2400_16x4)
+# DDR4 with default speed (DDR4-3200)
 gem5.opt configs/ddr4_config.py <binary>
 
-# HBM2 (uses HBM_1000_4H_1x128)
+# DDR4 with specific speed grade
+gem5.opt configs/ddr4_config.py <binary> --ddr4-speed 2400
+gem5.opt configs/ddr4_config.py <binary> --ddr4-speed 2666
+gem5.opt configs/ddr4_config.py <binary> --ddr4-speed 3200
+
+# DDR5 with default speed (DDR5-6400)
+gem5.opt configs/ddr5_config.py <binary>
+
+# DDR5 with specific speed grade
+gem5.opt configs/ddr5_config.py <binary> --ddr5-speed 4800
+gem5.opt configs/ddr5_config.py <binary> --ddr5-speed 5600
+gem5.opt configs/ddr5_config.py <binary> --ddr5-speed 6400
+
+# HBM2 with default density (8Gb)
 gem5.opt configs/hbm2_config.py <binary>
+
+# HBM2 with specific density
+gem5.opt configs/hbm2_config.py <binary> --hbm2-density 4Gb
+gem5.opt configs/hbm2_config.py <binary> --hbm2-density 8Gb
 ```
+
+### DRAMSim3 Output
+
+Each configuration outputs DRAMSim3 statistics to a separate directory:
+- DDR4: `m5out/dramsim3_ddr4/`
+- DDR5: `m5out/dramsim3_ddr5/`
+- HBM2: `m5out/dramsim3_hbm2/`
+
+You can override the output directory with `--dramsim3-output <path>`.
+
+### Available Command-Line Options
+
+| Config | Option | Choices | Default |
+|--------|--------|---------|---------|
+| `ddr4_config.py` | `--ddr4-speed` | 2400, 2666, 3200 | 3200 |
+| `ddr5_config.py` | `--ddr5-speed` | 4800, 5600, 6400 | 6400 |
+| `hbm2_config.py` | `--hbm2-density` | 4Gb, 8Gb | 8Gb |
+
+All configs also support:
+- `--cpu-clock`: CPU clock frequency (default: 2GHz)
+- `--mem-size`: Total memory size (default: 4GB)
+- `--dramsim3-output`: Custom output directory for DRAMSim3 stats
+- `--max-ticks`: Maximum simulation ticks

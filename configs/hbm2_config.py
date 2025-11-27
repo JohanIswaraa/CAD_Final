@@ -2,30 +2,74 @@
 """
 HBM2 memory configuration for the CAD Memory Technology Study.
 
-Creates a RISC-V O3CPU system backed by GEM5's built-in HBM memory controller.
+Creates a RISC-V O3CPU system backed by DRAMSim3 cycle-accurate HBM2 simulation.
+
+Available HBM2 configurations (in dramsim3/configs/):
+  - HBM2_4Gb_x128: HBM2 4Gb per die, 8 channels, 128-bit width (4GB total)
+  - HBM2_8Gb_x128: HBM2 8Gb per die, 8 channels, 128-bit width (8GB total)
 """
 
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from pathlib import Path
 
 # Add configs directory to Python path for imports
 CONFIGS_DIR = Path(__file__).resolve().parent
+PROJECT_ROOT = CONFIGS_DIR.parent
 if str(CONFIGS_DIR) not in sys.path:
     sys.path.insert(0, str(CONFIGS_DIR))
 
-from m5.objects import HBM_1000_4H_1x128
+from m5.objects import DRAMsim3
 
 from riscv_cpu import create_riscv_system, run_simulation
 
+# Available HBM2 configurations
+HBM2_CONFIGS = {
+    "4Gb": "HBM2_4Gb_x128.ini",
+    "8Gb": "HBM2_8Gb_x128.ini",
+}
+DEFAULT_HBM2_DENSITY = "8Gb"
+
+
+def get_dramsim3_config_path(config_name: str) -> str:
+    """Get the full path to a DRAMSim3 HBM2 config file."""
+    # Check in project's dramsim3/configs directory
+    project_config = PROJECT_ROOT / "dramsim3" / "configs" / config_name
+    if project_config.exists():
+        return str(project_config)
+
+    # Check in system DRAMSim3 installation
+    system_config = Path("/opt/dramsim3/configs") / config_name
+    if system_config.exists():
+        return str(system_config)
+
+    # Fallback to gem5's ext directory
+    gem5_config = PROJECT_ROOT / "gem5" / "ext" / "dramsim3" / "DRAMsim3" / "configs" / config_name
+    if gem5_config.exists():
+        return str(gem5_config)
+
+    raise FileNotFoundError(f"DRAMSim3 HBM2 config not found: {config_name}")
+
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Run gem5 with HBM2 memory")
+    parser = argparse.ArgumentParser(description="Run gem5 with DRAMSim3 HBM2 memory")
     parser.add_argument("binary", help="Path to the benchmark ELF binary")
     parser.add_argument("--cpu-clock", default="2GHz", help="CPU clock frequency")
     parser.add_argument("--mem-size", default="4GB", help="Total memory size")
+    parser.add_argument(
+        "--hbm2-density",
+        default=DEFAULT_HBM2_DENSITY,
+        choices=list(HBM2_CONFIGS.keys()),
+        help=f"HBM2 die density (default: {DEFAULT_HBM2_DENSITY})",
+    )
+    parser.add_argument(
+        "--dramsim3-output",
+        default=None,
+        help="Output directory for DRAMSim3 stats (default: gem5 output dir)",
+    )
     parser.add_argument(
         "--max-ticks", type=int, default=None, help="Optional maximum tick limit"
     )
@@ -35,8 +79,19 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     args = parse_args()
 
-    # Use GEM5's built-in HBM memory controller
-    mem_ctrl = HBM_1000_4H_1x128()
+    # Get DRAMSim3 config file path
+    config_name = HBM2_CONFIGS[args.hbm2_density]
+    config_path = get_dramsim3_config_path(config_name)
+
+    # Set output directory for DRAMSim3 stats
+    output_dir = args.dramsim3_output or os.path.join("m5out", "dramsim3_hbm2")
+    os.makedirs(output_dir, exist_ok=True)
+
+    print(f"Using DRAMSim3 HBM2-{args.hbm2_density} configuration: {config_path}")
+    print(f"DRAMSim3 output directory: {output_dir}")
+
+    # Create DRAMSim3 memory controller
+    mem_ctrl = DRAMsim3(configFile=config_path, filePath=output_dir)
 
     system = create_riscv_system(
         binary_path=args.binary,
