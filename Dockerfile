@@ -41,21 +41,33 @@ WORKDIR /workspace
 # Copy project files
 COPY . /workspace/
 
-# Stage 1: Build GEM5
+# Stage 1: Build GEM5 with DRAMSim3 integration
 FROM base as gem5-builder
 WORKDIR /opt
+
+# Clone gem5
 RUN git clone https://github.com/gem5/gem5.git
+
+# Clone DRAMSim3 into gem5's ext directory for integration
+WORKDIR /opt/gem5/ext/dramsim3
+RUN git clone https://github.com/umd-memsys/DRAMSim3.git DRAMsim3
+
+# Build DRAMSim3 library
+WORKDIR /opt/gem5/ext/dramsim3/DRAMsim3
+RUN mkdir -p build && cd build && cmake .. && make -j8
+
+# Build gem5 with DRAMSim3 support
 WORKDIR /opt/gem5
 # For 32GB RAM with i9 (8+ cores): use -j8 for parallel compilation
 # Each gem5 compile job uses ~2-4GB RAM, so 8 jobs = ~16-32GB
 RUN scons build/RISCV/gem5.opt -j8
 
-# Stage 2: Build DRAMSim3
+# Stage 2: Build standalone DRAMSim3 (for configs and standalone use)
 FROM base as dramsim3-builder
 WORKDIR /opt
 RUN git clone https://github.com/umd-memsys/DRAMSim3.git dramsim3
 WORKDIR /opt/dramsim3
-RUN make
+RUN mkdir -p build && cd build && cmake .. && make -j8
 
 # Stage 3: Final image
 FROM base as final
