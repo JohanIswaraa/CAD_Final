@@ -14,6 +14,7 @@ RUN apt-get update && apt-get install -y \
     python3-dev \
     python3-pip \
     python3-venv \
+    python-is-python3 \
     scons \
     zlib1g-dev \
     libprotobuf-dev \
