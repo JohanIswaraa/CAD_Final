@@ -37,21 +37,30 @@ DEFAULT_DDR5_SPEED = "6400"
 
 
 def get_dramsim3_config_path(config_name: str) -> str:
-    """Get the full path to a DRAMSim3 DDR5 config file."""
-    # Check in project's custom DDR5 configs directory
+    """Get the full path to a DRAMSim3 DDR5 config file.
+
+    Note: DDR5 configs are custom (not in standard DRAMSim3), so we
+    prioritize the project's custom configs directory.
+    """
+    # Priority 1: project's custom DDR5 configs (DDR5 not in standard DRAMSim3)
     project_config = PROJECT_ROOT / "configs" / "dramsim3" / "ddr5" / config_name
     if project_config.exists():
         return str(project_config)
 
-    # Check in project's dramsim3/configs directory
-    dramsim3_config = PROJECT_ROOT / "dramsim3" / "configs" / config_name
-    if dramsim3_config.exists():
-        return str(dramsim3_config)
+    # Priority 2: gem5's integrated DRAMSim3 (in case DDR5 is added upstream)
+    gem5_ext_config = Path("/opt/gem5/ext/dramsim3/DRAMsim3/configs") / config_name
+    if gem5_ext_config.exists():
+        return str(gem5_ext_config)
 
-    # Check in system DRAMSim3 installation
+    # Priority 3: standalone DRAMSim3 installation
     system_config = Path("/opt/dramsim3/configs") / config_name
     if system_config.exists():
         return str(system_config)
+
+    # Fallback: project's dramsim3/configs directory
+    dramsim3_config = PROJECT_ROOT / "dramsim3" / "configs" / config_name
+    if dramsim3_config.exists():
+        return str(dramsim3_config)
 
     raise FileNotFoundError(f"DRAMSim3 DDR5 config not found: {config_name}")
 

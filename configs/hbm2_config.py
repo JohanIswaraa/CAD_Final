@@ -35,18 +35,27 @@ DEFAULT_HBM2_DENSITY = "8Gb"
 
 
 def get_dramsim3_config_path(config_name: str) -> str:
-    """Get the full path to a DRAMSim3 HBM2 config file."""
-    # Check in project's dramsim3/configs directory
-    project_config = PROJECT_ROOT / "dramsim3" / "configs" / config_name
-    if project_config.exists():
-        return str(project_config)
+    """Get the full path to a DRAMSim3 HBM2 config file.
 
-    # Check in system DRAMSim3 installation
+    Prioritizes Docker-built DRAMSim3 configs to ensure compatibility
+    with the compiled library version.
+    """
+    # Priority 1: gem5's integrated DRAMSim3 (built into Docker image)
+    gem5_ext_config = Path("/opt/gem5/ext/dramsim3/DRAMsim3/configs") / config_name
+    if gem5_ext_config.exists():
+        return str(gem5_ext_config)
+
+    # Priority 2: standalone DRAMSim3 installation in Docker
     system_config = Path("/opt/dramsim3/configs") / config_name
     if system_config.exists():
         return str(system_config)
 
-    # Fallback to gem5's ext directory
+    # Priority 3: project's dramsim3/configs directory (mounted at /workspace)
+    project_config = PROJECT_ROOT / "dramsim3" / "configs" / config_name
+    if project_config.exists():
+        return str(project_config)
+
+    # Fallback: local gem5's ext directory (for local development)
     gem5_config = PROJECT_ROOT / "gem5" / "ext" / "dramsim3" / "DRAMsim3" / "configs" / config_name
     if gem5_config.exists():
         return str(gem5_config)
